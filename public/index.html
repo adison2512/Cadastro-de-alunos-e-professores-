@@ -1,0 +1,137 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Cadastro Escolar</title>
+</head>
+<body>
+  <h1>Cadastro de Alunos</h1>
+  <form id="formAluno">
+    <input type="text" name="nome" placeholder="Nome" required>
+    <input type="email" name="email" placeholder="Email" required>
+    <input type="number" name="idade" placeholder="Idade" required>
+    <button type="submit">Cadastrar Aluno</button>
+  </form>
+
+  <h1>Cadastro de Professores</h1>
+  <form id="formProfessor">
+    <input type="text" name="nome" placeholder="Nome" required>
+    <input type="email" name="email" placeholder="Email" required>
+    <input type="number" name="idade" placeholder="Idade" required>
+    <button type="submit">Cadastrar Professor</button>
+  </form>
+
+  <h2>Alunos Cadastrados</h2>
+  <ul id="listaAlunos"></ul>
+
+  <h2>Professores Cadastrados</h2>
+  <ul id="listaProfessores"></ul>
+
+  <script>
+    const formAluno = document.getElementById('formAluno');
+    const formProfessor = document.getElementById('formProfessor');
+    const listaAlunos = document.getElementById('listaAlunos');
+    const listaProfessores = document.getElementById('listaProfessores');
+
+    // Atualizar listas
+    async function atualizarListas() {
+      // Alunos
+      const alunos = await fetch('/alunos').then(r => r.json());
+      listaAlunos.innerHTML = '';
+      alunos.forEach(a => {
+        const li = document.createElement('li');
+        li.textContent = `${a.id} - ${a.nome} (${a.email}) - ${a.idade} anos `;
+
+        // Botão editar
+        const btnEditar = document.createElement('button');
+        btnEditar.textContent = 'Editar';
+        btnEditar.onclick = async () => {
+          const novoNome = prompt('Novo nome:', a.nome);
+          const novoEmail = prompt('Novo email:', a.email);
+          const novaIdade = prompt('Nova idade:', a.idade);
+          if (novoNome && novoEmail && novaIdade) {
+            await fetch(`/alunos/${a.id}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ nome: novoNome, email: novoEmail, idade: Number(novaIdade) })
+            });
+            atualizarListas();
+          }
+        };
+
+        // Botão excluir
+        const btnExcluir = document.createElement('button');
+        btnExcluir.textContent = 'Excluir';
+        btnExcluir.onclick = async () => {
+          if (confirm(`Excluir ${a.nome}?`)) {
+            await fetch(`/alunos/${a.id}`, { method: 'DELETE' });
+            atualizarListas();
+          }
+        };
+
+        li.appendChild(btnEditar);
+        li.appendChild(btnExcluir);
+        listaAlunos.appendChild(li);
+      });
+
+      // Professores
+      const professores = await fetch('/professores').then(r => r.json());
+      listaProfessores.innerHTML = '';
+      professores.forEach(p => {
+        const li = document.createElement('li');
+        li.textContent = `${p.id} - ${p.nome} (${p.email}) - ${p.idade} anos `;
+
+        const btnEditar = document.createElement('button');
+        btnEditar.textContent = 'Editar';
+        btnEditar.onclick = async () => {
+          const novoNome = prompt('Novo nome:', p.nome);
+          const novoEmail = prompt('Novo email:', p.email);
+          const novaIdade = prompt('Nova idade:', p.idade);
+          if (novoNome && novoEmail && novaIdade) {
+            await fetch(`/professores/${p.id}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ nome: novoNome, email: novoEmail, idade: Number(novaIdade) })
+            });
+            atualizarListas();
+          }
+        };
+
+        const btnExcluir = document.createElement('button');
+        btnExcluir.textContent = 'Excluir';
+        btnExcluir.onclick = async () => {
+          if (confirm(`Excluir ${p.nome}?`)) {
+            await fetch(`/professores/${p.id}`, { method: 'DELETE' });
+            atualizarListas();
+          }
+        };
+
+        li.appendChild(btnEditar);
+        li.appendChild(btnExcluir);
+        listaProfessores.appendChild(li);
+      });
+    }
+
+    // Enviar aluno
+    formAluno.onsubmit = async e => {
+      e.preventDefault();
+      const formData = new URLSearchParams(new FormData(formAluno));
+      await fetch('/alunos', { method: 'POST', body: formData });
+      formAluno.reset();
+      atualizarListas();
+    };
+
+    // Enviar professor
+    formProfessor.onsubmit = async e => {
+      e.preventDefault();
+      const formData = new URLSearchParams(new FormData(formProfessor));
+      await fetch('/professores', { method: 'POST', body: formData });
+      formProfessor.reset();
+      atualizarListas();
+    };
+
+    // Carregar listas ao abrir
+    atualizarListas();
+  </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "cadastro-escolar",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "1. Copie `.env.example` para `.env` e edite `DATABASE_URL`.\r 2. Crie o banco no PostgreSQL (ex: CREATE DATABASE cadastro_escolar;)\r 3. Rode migraÃ§Ã£o:\r    npx prisma migrate dev --name init\r 4. Gere client (se necessÃ¡rio):\r    npx prisma generate\r 5. Rode o servidor:\r    npm run dev",
+  "dependencies": {
+    "@prisma/client": "^6.15.0",
+    "express": "^5.1.0",
+    "pg": "^8.16.3",
+    "prisma": "^6.15.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  }
+}
